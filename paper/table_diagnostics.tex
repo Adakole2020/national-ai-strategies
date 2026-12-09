@@ -1,0 +1,13 @@
+\begin{table}[t]\centering\small
+\caption{Diagnostics, 2011--2023 panel}\label{tab:diag}
+\begin{tabular}{lrrrrr}\toprule
+ & Factors & Pre-trend F & Pre-trend & Placebo & Placebo \\
+Outcome & ($r$) & test $p$ & equiv.\ $p$ & $p$ & equiv.\ $p$\\\midrule
+AI publications (Scopus) & 1 & <0.001 & <0.001 & 0.872 & <0.001\\
+AI publications (OpenAlex) & 1 & 0.009 & <0.001 & 0.297 & 0.007\\
+AI venture capital, USD m & 1 & 0.779 & <0.001 & 0.716 & 0.168\\
+AI venture capital per capita & 2 & 0.373 & <0.001 & 0.754 & 0.010\\
+AI venture capital per GDP & 0 & 0.612 & 0.066 & 0.867 & 0.121\\
+\bottomrule\end{tabular}
+\par\smallskip\footnotesize Factors chosen by cross-validation. Pre-trend and placebo F-tests should not reject (large $p$); equivalence tests should reject (small $p$). Placebo moves adoption three years earlier.
+\end{table}

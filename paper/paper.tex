@@ -1,0 +1,192 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage{natbib}
+\usepackage{xcolor}
+\usepackage{caption}
+\hypersetup{colorlinks=true,linkcolor=black,citecolor=black,urlcolor=blue}
+\newcommand{\TBD}[1]{\textcolor{red}{[#1]}}
+\input{numbers.tex}
+
+\title{Do National AI Strategies Move Research or Investment?\\
+\large Evidence from Generalized Synthetic Controls, 2011--2023, with a 2025 Update}
+\author{Adakole Ebute \and Saad Bin Ihsan}
+\date{First version April 2024. Revised December 2026.}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Between 2017 and 2023, 63 countries published a national artificial intelligence (AI) strategy. We ask whether adopting one changed a country's AI research output or the private venture capital its AI firms raised. Because adoption is staggered and no single country is a good match for any adopter, we estimate country-specific counterfactuals with a generalized synthetic control method that models unobserved common factors with country-specific loadings (interactive fixed effects). Using a panel of up to 102 countries from 2011 to 2023, we find that AI publications indexed in Scopus rose above their synthetic counterfactuals after adoption, by \numScopusRelYrThree{} in the third year and \numScopusRelYrFive{} in the fifth relative to the counterfactual level, with roughly half of the effect remaining after excluding China and the United States. We find no detectable effect on recorded AI venture capital in total, per capita or per unit of GDP. Pre-trend and placebo diagnostics, an alternative estimator and three changes to the sample support the publication result while showing that single-year estimates are imprecise. Re-estimating on a panel rebuilt from current data vintages and extended to 2025 \numUpdateSummary{}. We discuss why strategies, which mostly fund public research, would raise papers well before they move venture markets that are concentrated in the United States.
+\end{abstract}
+
+\section{Introduction}
+
+National AI strategies are now a standard instrument of technology policy. Canada published the first in 2017; by the end of 2023 the Stanford AI Index counted 63 countries with a well-documented strategy, and dozens more have followed since \citep{aiindex2024,aiindex2026}. The documents promise more research, more talent, more investment and faster adoption. Whether they deliver any of these is rarely measured.
+
+We study two outcomes that strategies explicitly target and that can be observed across many countries and years: the number of AI publications a country produces, and the private venture capital raised by its AI firms. The question is causal. Countries that publish strategies differ from those that do not, so a simple comparison of adopters and non-adopters, or of adopters before and after adoption, mixes the effect of the strategy with the forces that led to it.
+
+Our approach builds, for each adopting country, a synthetic version of that country from a weighted combination of countries that had not adopted a strategy. The synthetic country is fit to the adopter's history before adoption and its path after adoption serves as the counterfactual. We use the generalized synthetic control estimator of \citet{xu2017}, which handles staggered adoption across years, unbalanced panels with missing observations, and unobserved factors that affect countries differently.
+
+We report three findings. First, adoption raised AI research output. The effect grows with time since adoption and reaches \numScopusRelYrFive{} relative to the counterfactual level by the fifth year, the last year for which more than 30 adopters are observed. Second, we find no detectable effect on recorded AI venture capital, whichever way it is scaled. Third, these conclusions survive the diagnostics and robustness checks in Section~\ref{sec:robust}, but the size of the research effect depends on the inclusion of the largest research systems, and single-year estimates are imprecise.
+
+\paragraph{About this revision.} This paper revises a study written in April 2024. The revision reruns the original code, corrects how the original reported its estimates (the headline figures were cumulative sums, not yearly effects), adds the robustness checks and effect sizes the first version lacked, explains the results, and adds an update using data through 2025. Section~\ref{sec:changes} lists the changes.
+
+\section{Background: how a strategy could matter}
+\label{sec:background}
+
+A national AI strategy is a government document that sets goals for AI and, in some cases, commits money to them. Strategies vary widely. Some create and fund institutes, research chairs and graduate programmes; others are aspirational documents without a budget. A review of 34 national plans found most were ``far more aspirational than practical'', with few named owners, timelines or funding commitments \citep{brookings2020}.
+
+\paragraph{Research.} Funded strategies direct most of their money to public research: project grants, fellowships, research networks and shared compute \citep{liu2025}. These instruments land in universities and institutes, which publish. Canada, the earliest adopter, is the best documented case. Its 2025 evaluation reports that the three national AI institutes grew from 175 to 360 active research teams between 2021--22 and 2023--24 and produced between 1,164 and 1,402 peer-reviewed papers a year against a target of 550 \citep{ised2025}. If strategies work anywhere, we would expect them to show up first in publication counts.
+
+\paragraph{Investment.} The path from a strategy to venture capital is longer. Private AI investment is concentrated in one country: in 2025, firms in the United States received about 83 percent of global private AI investment \citep{aiindex2026}. Strategies rarely fund firms directly; China, which channels state capital through guidance funds, is the main exception \citep{liu2025}. The route from research funding to start-ups runs through trained graduates and founders, which takes years \citep{gofman2024}. Even in Canada, the evaluation finds that 62 percent of venture capital invested in 2022--23 came from abroad and that access to capital was the most cited barrier to commercialisation \citep{ised2025}. We would therefore expect weaker and slower effects on investment, if any.
+
+\paragraph{Prior evidence.} We are not aware of a peer-reviewed cross-country causal estimate of national AI strategies on publications or venture capital. The closest study, \citet{liu2025}, examines AI policy initiatives in 42 countries and finds that inventors shift toward riskier work while short-run patent quantity and quality fall. Our results speak to a different output, publications, and to private investment.
+
+\section{Data}
+\label{sec:data}
+
+The unit of analysis is a country-year. The main panel covers 2011 to 2023.
+
+\paragraph{Treatment.} A country is treated from the year it published a well-documented national AI strategy, as recorded by the Stanford AI Index 2024 \citep{aiindex2024}. Treatment is absorbing: once adopted, a strategy is never removed. Adoption is staggered, from 2017 (Canada, China and Finland) to 2023. Countries that announced a strategy without publishing one are not treated.
+
+\paragraph{Outcomes.} AI research output is the annual number of AI publications attributed to a country in Scopus (Elsevier, via OECD.AI) and, as a second measure, in OpenAlex. AI venture capital is the sum of venture deals in AI firms headquartered in the country (Preqin, via OECD.AI), in millions of US dollars, also expressed per capita and per unit of GDP. Venture data begin in 2012 and cover fewer countries than publication data.
+
+\paragraph{Covariates.} We control for the seven pillar scores of the Global Innovation Index (GII) and the overall index \citep{wipo2023}: institutions, human capital and research, infrastructure, market sophistication, business sophistication, knowledge and technology outputs, and creative outputs. These capture the capacity to do research and to finance firms, which plausibly affects both the decision to adopt a strategy and the outcomes.
+
+\paragraph{Donor pool.} The control countries never adopt a strategy within the sample and rank, on average, in the top 100 of the GII on both market and business sophistication. All adopters meet this condition, so restricting donors to it keeps the comparison group similar in capacity. The main specification has \numTreated{} treated countries and \numDonors{} donors.
+
+A check against the OECD STIP Compass database, done for this revision, shows that three donors had already adopted AI strategies before 2023: Korea (national strategy announced December 2019), Belgium (AI~4~Belgium, 2019) and Iceland (2021). Treating them as controls would bias estimated effects toward zero. Section~\ref{sec:robust} reports results without them.
+
+\section{Method}
+\label{sec:method}
+
+\subsection{Estimator}
+For country $i$ in year $t$, let $Y_{it}(0)$ be the outcome without a strategy. We model it as
+\begin{equation}
+Y_{it}(0) = X_{it}'\beta + \alpha_i + \xi_t + \lambda_i' f_t + \varepsilon_{it},
+\end{equation}
+where $X_{it}$ are the covariates, $\alpha_i$ and $\xi_t$ are country and year fixed effects, $f_t$ is a vector of $r$ unobserved common factors and $\lambda_i$ are country-specific loadings on those factors. The term $\lambda_i' f_t$ is the interactive fixed effect. The model is estimated on control countries and on adopters' pre-adoption years; adopters' loadings are then used to predict their untreated outcomes after adoption. The effect for a treated country-year is the observed outcome minus this prediction, and we average these differences by years since adoption to obtain the average treatment effect on the treated (ATT) at each event year \citep{xu2017}. The number of factors $r \in \{0,1,2,3\}$ is chosen by cross-validation on pre-adoption data. Uncertainty comes from a non-parametric bootstrap with 1,000 replications.
+
+\subsection{Why this estimator}
+Three features of the setting rule out simpler designs. First, there is no natural single control: no country resembles Canada or India closely enough to stand in for it, which is why we build a weighted synthetic counterpart. Second, adoption is staggered over seven years, and two-way fixed effects regressions with staggered adoption can produce biased averages when effects grow over time, which we expect here \citep{goodmanbacon2021}. The estimator compares each adopter only with countries not yet treated. Third, AI activity is driven by global shocks such as the deep learning boom and, after 2022, generative AI, that hit countries with different intensity. Year fixed effects assume every country responds the same way to a common shock; the factor term $\lambda_i' f_t$ lets each country respond in its own way, which is the main reason to prefer interactive fixed effects over a difference-in-differences design. Unlike the original synthetic control method, the estimator also handles many treated units and missing observations directly.
+
+\subsection{Diagnostics}
+We test whether adopters and their synthetic counterparts move together before adoption in two ways: an F-test of the hypothesis that all pre-adoption gaps are zero, and an equivalence test (two one-sided tests, TOST) of the hypothesis that the pre-adoption gaps lie within a band of $\pm 0.36$ residual standard deviations \citep{liu2022}. The F-test can reject because of very small but precisely estimated gaps; the equivalence test asks whether gaps are small enough to ignore. We also run a placebo-in-time test that pretends adoption happened three years earlier and checks whether an ``effect'' appears in the three years before true adoption.
+
+\subsection{Practical significance}
+To judge whether an effect is large, we divide the yearly ATT by the average counterfactual outcome of the same treated countries in that year. This gives the effect as a percentage of what adopters would have produced without a strategy.
+
+\section{Results}
+\label{sec:results}
+
+\subsection{Research output}
+Figure~\ref{fig:scopus} shows the yearly effect on Scopus AI publications. Before adoption, the gaps between adopters and their synthetic counterparts are small relative to the post-adoption effect. After adoption, adopters publish more than their counterfactuals, and the gap widens each year. Table~\ref{tab:main} reports the estimates. Relative to the counterfactual level, the effect is \numScopusRelYrOne{} in the first year after adoption, \numScopusRelYrThree{} by the third year and \numScopusRelYrFive{} by the fifth.
+
+The estimates beyond the fifth year are much larger, but they rest on the nine countries that adopted in 2017 and 2018, and only three are observed in the seventh year. We do not interpret them. The OpenAlex measure shows the same pattern (Table~\ref{tab:main}).
+
+Single-year estimates are imprecise: \numScopusYearlySig{}. The cumulative effect, the sum of yearly effects since adoption, is estimated more precisely; its 95 percent confidence interval excludes zero from the first year. The first version of this paper reported these cumulative sums as if they were yearly effects, which overstated both the size and the precision of the annual effect.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/original/effect_scopus.png}
+\caption{Effect of adopting a national AI strategy on AI publications in Scopus. Left: yearly ATT with 95\% bootstrap confidence intervals, main specification, event years with at least 10 treated countries. Right: yearly ATT as a percentage of the counterfactual under four specifications (Section~\ref{sec:robust}).}
+\label{fig:scopus}
+\end{figure}
+
+\input{table_main.tex}
+
+\subsection{Venture capital}
+We find no detectable effect of adoption on recorded AI venture capital. In the main specification the yearly point estimates are positive and large relative to the counterfactual, but none is statistically different from zero at the 5 percent level, and the confidence interval of the cumulative effect includes zero at every horizon (Table~\ref{tab:main}, Figure~\ref{fig:vc}). The positive estimates depend largely on two countries: without China and the United States they fall to between $-3$ and $+35$ percent in the first four years, changing sign, and the fifth-year estimate rests on 16 countries. Scaled per capita or per unit of GDP, the estimates are mostly negative and none is significant either, so the sign of the effect depends on how investment is measured. The confidence intervals are wide: the data cannot rule out moderate positive or negative effects, so the result is an absence of evidence of an effect within the observed horizon, not evidence that strategies have no effect on investment.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/original/effect_vc_total.png}
+\caption{Effect of adopting a national AI strategy on AI venture capital (sum of deals, USD millions). Panels as in Figure~\ref{fig:scopus}.}
+\label{fig:vc}
+\end{figure}
+
+\section{Diagnostics and robustness}
+\label{sec:robust}
+
+\input{table_diagnostics.tex}
+
+\paragraph{Pre-trends.} Table~\ref{tab:diag} reports the diagnostics. \numPretrendText{}
+
+\paragraph{Placebo in time.} \numPlaceboText{}
+
+\paragraph{Alternative estimator.} A matrix completion estimator \citep{athey2021}, which imputes untreated outcomes without assuming a fixed number of factors, gives \numMCText{}. Its yearly research effects are all significant at the 5 percent level, but they are larger from the first year, which suggests that matrix completion attributes part of the pre-existing gap between adopters and donors to the strategy. We keep the interactive fixed effects estimates as the main results because they are the more conservative of the two.
+
+\paragraph{Sample changes.} We re-estimate after (a) removing China and the United States, the two largest AI research systems, (b) removing the three 2017 adopters, the only countries observed six or more years after adoption, and (c) removing the three donors that had in fact adopted strategies. The right panel of Figure~\ref{fig:scopus} shows the results. \numSampleText{}
+
+\section{Why research and not investment}
+\label{sec:why}
+
+The pattern we find, more papers and no measurable change in venture capital, is what the content of the strategies predicts.
+
+\paragraph{Where the money goes.} Strategies that commit funds spend them mostly on public research: grants, chairs, fellowships, institutes and compute \citep{liu2025}. These are the inputs that produce papers, and they produce them quickly because they fund people who already publish. Canada's institutes more than doubled their research teams in three years and exceeded their publication target by a factor of two \citep{ised2025}. Some of the measured increase may also reflect relabelling: when funding is earmarked for AI, researchers have a reason to describe work in adjacent fields as AI.
+
+\paragraph{Why investment is slower and harder to see.} Venture capital responds to firms, not to papers. The route from public research to fundable firms runs through graduates who found companies, which takes years \citep{gofman2024}, and the effect we measure ends five years after adoption for most countries. Venture markets are also global and concentrated: a promising firm from a smaller adopter can raise money abroad or move to the United States, which received 83 percent of private AI investment in 2025 \citep{aiindex2026}. Canada's evaluation notes that its AI intellectual property is often sold to foreign, mostly US, buyers \citep{ised2025}. Finally, many strategies have no budget at all \citep{brookings2020}, and a document without money has no channel to move private investment.
+
+\paragraph{Why the null is weak evidence.} Our investment outcomes are noisy. About 40 percent of deal amounts are undisclosed and imputed by data vendors \citep{cset2020}, annual sums are dominated by a few very large rounds, and the data miss state-directed capital such as China's government guidance funds. With this much noise and a short window, only a large effect would be detectable.
+
+\paragraph{Who drives the research effect.} The effect is concentrated among adopters with large research systems. Removing China and the United States roughly halves the relative effect by the fifth year, and removing the 2017 adopters lowers it by about a quarter. The effect is therefore not an artefact of one country, but it is uneven, which is consistent with countries that already had research capacity turning strategies into papers fastest. Our data cannot separate this from the possibility that large research systems simply grew faster after 2017 for other reasons that the factor model does not capture.
+
+\section{Update: re-estimation with data through 2025}
+\label{sec:update}
+
+\subsection{What changed in the data}
+To extend the study, we rebuilt the panel from current data vintages rather than appending new years, because every source has revised its history. Scopus counts and venture capital deals are re-pulled for all years from OECD.AI; the 2023 values in the original panel were partial-year counts scaled up to a full year, and the complete 2023 Scopus count is about 14 percent higher. The current Preqin vintage reports venture sums about a third higher than the vintage used in 2024, for all years. GII covariates for 2024 and 2025 come from those editions of the index. We do not extend the OpenAlex series: in 2024, about 40 percent of AI works in OpenAlex carry no country affiliation, against about 22 percent in 2020, which would create artificial declines \citep{aiindex2026}. Four former donors adopted strategies in 2024 or 2025 according to the OECD STIP Compass database (Costa Rica and Kazakhstan in 2024, Kenya and New Zealand in 2025) and are coded as treated. Applying the same donor rule to average GII ranks over 2011 to 2025 also removes Cambodia and Ecuador and adds Namibia, so the rebuilt panel has 67 treated countries and 34 donors.
+
+\subsection{Results}
+\numUpdateText{}
+
+\input{table_update.tex}
+
+\subsection{What has happened since 2024}
+Three developments bear on the interpretation.
+
+\paragraph{Strategies have changed content.} Newer and revised strategies centre on compute, data centres and the mobilisation of private capital. Examples include the United Kingdom's AI Opportunities Action Plan (2025), which commits to a twenty-fold increase in public compute by 2030, Canada's Sovereign AI Compute Strategy (2024), the IndiaAI Mission (2024), the EU's InvestAI initiative (2025), and state-backed investment vehicles in Saudi Arabia and the United Arab Emirates. A binary indicator of adoption pools research-oriented strategies from 2017--2020 with these investment-oriented ones. Future work should code what a strategy funds, not only whether it exists.
+
+\paragraph{Private AI capital has become more concentrated.} Private AI investment in the United States reached about USD 286 billion in 2025, against USD 12 billion in China and USD 4 to 6 billion each in the United Kingdom, France, Canada, India and Germany \citep{aiindex2026}. Generative AI accounted for nearly half of private AI funding. A shock of this size in one country makes it harder, not easier, to detect the effect of a strategy elsewhere, and it argues for excluding the United States from donor pools in post-2023 work.
+
+\paragraph{Research output has continued to shift.} By 2024, China produced the largest share of AI publications, followed by Europe, India and the United States \citep{aiindex2026}. The continued growth of output in countries with long-standing, funded strategies is consistent with our main finding, though it is not by itself causal evidence.
+
+\section{Limitations}
+\label{sec:limits}
+\begin{itemize}
+\item \textbf{Treatment is binary.} Strategies differ in funding and content. Our estimate is an average over very different interventions.
+\item \textbf{Composition changes over event time.} Later event years are estimated from fewer, earlier adopters. We report and interpret effects only up to the fifth year.
+\item \textbf{Counts, not quality.} Publication counts do not measure research quality. A citation-weighted outcome would be a useful extension.
+\item \textbf{Covariate editions.} GII scores are not strictly comparable across editions, and the market sophistication pillar includes venture capital indicators, which overlaps with the investment outcome.
+\item \textbf{Spillovers.} Research and capital cross borders. If a strategy draws researchers or funding from donors, effects are overstated; if donors benefit from adopters' research, effects are understated.
+\item \textbf{Treatment coding.} The original coding left three countries with strategies in the donor pool. Results without them are reported, but other coding errors are possible.
+\end{itemize}
+
+\section{Conclusion}
+\label{sec:conclusion}
+Adopting a national AI strategy was followed by a sizeable and growing increase in a country's AI research output, reaching roughly \numScopusRelYrFive{} relative to the counterfactual within five years, with no detectable effect on private AI venture capital in the same period. The contrast follows from what strategies fund: public research rather than firms, in a venture market dominated by one country. For policymakers, the evidence suggests that strategies can build research capacity quickly, and that turning that capacity into firms and investment needs instruments that strategies have mostly not included: support for scaling firms, domestic risk capital and the retention of the companies and intellectual property that research produces.
+
+\section*{Changes from the April 2024 version}
+\label{sec:changes}
+\begin{itemize}
+\item \textbf{Yearly versus cumulative effects.} The original reported cumulative sums of yearly effects (for example, 10,852 additional Scopus publications by the seventh year) as yearly effects. This version reports yearly effects, cumulative effects and effects relative to the counterfactual separately, and does not interpret event years with fewer than ten treated countries.
+\item \textbf{Equivalence tests.} The original read a large equivalence-test p-value as evidence of a meaningful effect. An equivalence test cannot show that; this version uses equivalence tests only for pre-trends and placebos, where they apply.
+\item \textbf{Robustness.} Added an alternative estimator and three sample changes, including the removal of donors that had adopted strategies.
+\item \textbf{Practical significance, interpretation and update.} Added effects relative to the counterfactual, Section~\ref{sec:why}, and Section~\ref{sec:update}.
+\item \textbf{Software.} Estimates use \texttt{gsynth}~\numGsynthVersion{} and \texttt{fect}~\numFectVersion{}. Point estimates differ slightly from the 2024 run, which used earlier versions.
+\end{itemize}
+
+\section*{Acknowledgments}
+The first version of this study was written at Minerva University under the supervision of Prof.\ Aboozar Hadavand, whose comments shaped this revision.
+
+\section*{Data and code}
+All data, code and results are available at\\ \url{https://github.com/Adakole2020/national-ai-strategies}.
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+\end{document}

@@ -1,0 +1,12 @@
+.venv/
+rlib/
+logs/
+results/test/
+data/raw/stip_survey.csv
+*.aux
+*.log
+*.out
+*.toc
+.DS_Store
+.Rhistory
+original/paper.txt
